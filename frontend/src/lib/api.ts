@@ -18,26 +18,27 @@ export const apiStore = {
     },
 
     fetchPredictions: async () => {
-        // Phase 4: Mocking what the Lambda returns for Mapbox geojson ingestion
-        return {
-            type: "FeatureCollection",
-            features: [
-                {
-                    type: "Feature",
-                    properties: { severity: "high", submergence_ratio: 0.8 },
-                    geometry: {
-                        type: "Polygon",
-                        coordinates: [[
-                            [80.27, 13.08], [80.28, 13.08], [80.28, 13.09], [80.27, 13.09], [80.27, 13.08]
-                        ]]
-                    }
-                }
-            ]
-        };
+        // Fetch real flood polygons from PostGIS via our Next.js API route
+        // Falls back to mock data if the API route returns mock (when DB_HOST is not set)
+        try {
+            const res = await fetch("/api/flood/predictions");
+            if (!res.ok) throw new Error(`Predictions API failed: ${res.status}`);
+            const data = await res.json();
+            console.log("[fetchPredictions] Received:", data.features?.length, "polygons");
+            return data;
+        } catch (err) {
+            console.warn("[fetchPredictions] API unreachable, using inline fallback:", err);
+            // Minimal inline fallback for complete offline scenarios
+            return {
+                type: "FeatureCollection",
+                features: []
+            };
+        }
     },
 
     getUploadTokens: async (filename: string, contentType: string) => {
-        const res = await fetch(`${API_BASE_URL}/generate-upload-url`, {
+        // Use our local Next.js API route which correctly returns both mediaUrl AND metadataUrl
+        const res = await fetch(`/api/upload-tokens`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ filename, contentType })

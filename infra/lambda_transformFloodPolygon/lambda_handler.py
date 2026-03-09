@@ -32,11 +32,12 @@ DB_PASS = os.environ.get("DB_PASS")
 REFERENCE_HEIGHT_M = 1.5
 
 # Radius mapping: submergence_ratio → buffer radius in meters
+# Larger radii ensure polygons are clearly visible and differentiated on the map
 RADIUS_MAP = [
-    (0.8, 200),
-    (0.5, 100),
-    (0.2, 50),
-    (0.0, 20),
+    (0.7, 600),   # emergency: > 0.7
+    (0.4, 300),   # danger:    0.4 – 0.7
+    (0.2, 120),   # warning:   0.2 – 0.4
+    (0.0, 50),    # advisory:  < 0.2
 ]
 
 

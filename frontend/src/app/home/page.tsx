@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import FloodMap from "@/components/FloodMap";
+import dynamic from "next/dynamic";
 import { apiStore } from "@/lib/api";
 import useSWR from "swr";
+
+const FloodMap = dynamic(() => import("@/components/FloodMap"), { ssr: false });
 
 export default function HomePage() {
     const [loc, setLoc] = useState({ lat: 13.08, lng: 80.27 }); // default Chennai

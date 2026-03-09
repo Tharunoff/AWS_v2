@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import RouteMap from "@/components/RouteMap";
+import dynamic from "next/dynamic";
+
+const RouteMap = dynamic(() => import("@/components/RouteMap"), { ssr: false });
 
 export default function RoutingPage() {
     const [start, setStart] = useState("");
